@@ -1,3 +1,5 @@
+#!/bin/sh
+
 cd raylib
 mkdir -p build
 cd build

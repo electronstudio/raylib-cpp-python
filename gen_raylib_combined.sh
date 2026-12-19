@@ -1,4 +1,6 @@
-echo "Generating raylib_combined_python_binding.cpp needs too much RAM, has to be done manually :-("
+#!/bin/sh
+
+# echo "Generating raylib_combined_python_binding.cpp needs too much RAM, has to be done manually before you run this :-("
 
 g++ -std=c++26 -freflection -fconstexpr-ops-limit=1000000000  \
     -I./mirror_bridge \

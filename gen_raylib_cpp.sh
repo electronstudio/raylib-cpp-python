@@ -1,3 +1,5 @@
+#!/bin/sh
+
 cd raylib
 mkdir -p build
 cd build
@@ -22,7 +24,7 @@ Vector2.hpp Vector3.hpp Vector4.hpp VrStereoConfig.hpp Wave.hpp WaveUnmanaged.hp
 cd ../..
 
 echo "This needs LOADSA RAM!"
-  
+
 ./mirror_bridge/tools/mirror_bridge generate raylib_cpp_headers/ \
   --module raylib_cpp --lang python -v -k \
   --link-args "-lm -lpthread -lrt -ldl -lpthread -latomic -lX11 -lGL raylib/build/raylib/libraylib.a" \

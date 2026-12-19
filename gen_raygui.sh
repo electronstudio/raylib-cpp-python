@@ -1,3 +1,5 @@
+#!/bin/sh
+# 
 mkdir -p raygui_headers
 rm -rf raygui_headers/*
 cp raylib/examples/audio/raygui.h raygui_headers
