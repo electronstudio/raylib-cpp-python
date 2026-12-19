@@ -1,0 +1,5 @@
+*.so
+raygui_headers/
+raylib_cpp_headers/
+raylib_headers/
+working/

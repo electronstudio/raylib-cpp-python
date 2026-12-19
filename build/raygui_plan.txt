@@ -1,0 +1,18 @@
+mirror_bridge template plan for module 'raygui'
+compiler: g++ -std=c++26 -freflection -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0
+rounds: #1: 0 candidates / 0 compile / 0 rejected
+
+Bound instantiations (0):
+
+Bound free functions (61): GuiEnable, GuiDisable, GuiLock, GuiUnlock, GuiIsLocked, GuiSetAlpha, GuiSetState, GuiGetState, GuiSetFont, GuiGetFont, GuiSetStyle, GuiGetStyle, GuiLoadStyle, GuiLoadStyleFromMemory, GuiLoadStyleDefault, GuiEnableTooltip, GuiDisableTooltip, GuiSetTooltip, GuiIconText, GuiSetIconScale, GuiGetIcons, GuiLoadIcons, GuiLoadIconsFromMemory, GuiDrawIcon, GuiGetTextWidth, GuiWindowBox, GuiGroupBox, GuiLine, GuiPanel, GuiScrollPanel, GuiLabel, GuiButton, GuiLabelButton, GuiToggle, GuiToggleGroup, GuiToggleSlider, GuiCheckBox, GuiComboBox, GuiDropdownBox, GuiSpinner, GuiValueBox, GuiValueBoxFloat, GuiTextBox, GuiSlider, GuiSliderBar, GuiProgressBar, GuiStatusBar, GuiDummyRec, GuiGrid, GuiListView, GuiListViewEx, GuiTabBar, GuiTabBarEx, GuiMessageBox, GuiTextInputBox, GuiColorPicker, GuiColorPanel, GuiColorBarAlpha, GuiColorBarHue, GuiColorPickerHSV, GuiColorPanelHSV
+
+Universe (types function templates were instantiated over): bool long double std::string GuiStyleProp GuiResult GuiState GuiTextAlignment GuiTextAlignmentVertical GuiTextWrapMode GuiControl GuiControlProperty GuiDefaultProperty GuiToggleProperty GuiSliderProperty GuiProgressBarProperty GuiScrollBarProperty GuiCheckBoxProperty GuiComboBoxProperty GuiDropdownBoxProperty GuiTextBoxProperty GuiValueBoxProperty GuiTabBarProperty GuiListViewProperty GuiColorPickerProperty GuiIconName float int char unsigned char unsigned short
+
+Log:
+  scopes: ['::']
+  template parameter hints: {}
+  $ g++ -std=c++26 -freflection -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raygui_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src -I/encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui -c /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.cpp -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.o
+  -> rc=0 in 14.3s
+  $ g++ -std=c++26 -freflection -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raygui_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.o -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover
+  -> rc=0 in 0.0s
+  round 1: 0 candidates, 0 compile, 0 rejected

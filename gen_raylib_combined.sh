@@ -1,0 +1,17 @@
+echo "Generating raylib_combined_python_binding.cpp needs too much RAM, has to be done manually :-("
+
+g++ -std=c++26 -freflection -fconstexpr-ops-limit=1000000000  \
+    -I./mirror_bridge \
+    -I./raylib_cpp_headers \
+    -I./raygui_headers \
+    -I. \
+    -DRAYGUI_IMPLEMENTATION=1 -DRLCPP_NODISCARD= -DRLCPPAPI=static   \
+    -fPIC -shared -O3 -DNDEBUG     \
+    -fvisibility=hidden -fvisibility-inlines-hidden       \
+    -Wno-deprecated-declarations \
+    -I./raylib/src \
+    -I./raylib-cpp/include \
+    -I/usr/include/python3.14 \
+    ./build/raylib_combined_python_binding.cpp \
+    -o ./build/raylib.so  \
+    -L/usr/lib  -ldl  -lm  -lm -lpthread -lrt -ldl -lpthread -latomic -lX11 -lGL raylib/build/raylib/libraylib.a

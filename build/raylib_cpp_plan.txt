@@ -1,0 +1,21 @@
+mirror_bridge template plan for module 'raylib_cpp'
+compiler: g++ -std=c++26 -freflection -DRLCPP_NODISCARD= -DRLCPPAPI=static -w -fconstexpr-ops-limit=20000000000 -fmax-errors=0
+rounds: #1: 0 candidates / 0 compile / 0 rejected
+
+Bound instantiations (0):
+
+Bound free functions (0): 
+
+Universe (types function templates were instantiated over): bool long double std::string raylib::Camera3D raylib::TextureUnmanaged raylib::RenderTextureUnmanaged raylib::RenderTexture raylib::Texture raylib::RaylibException raylib::AudioDevice raylib::AudioStreamUnmanaged raylib::AudioStream raylib::AutomationEventList raylib::Vector3 raylib::BoundingBox raylib::Vector2 raylib::Camera2D raylib::Vector4 raylib::Color raylib::FileData raylib::FileText raylib::Image raylib::MaterialUnmanaged raylib::Material raylib::FontUnmanaged raylib::Font raylib::Gamepad raylib::Matrix raylib::ModelUnmanaged raylib::Model raylib::MeshUnmanaged raylib::Mesh raylib::ModelAnimation raylib::MusicUnmanaged raylib::Music raylib::RayCollision raylib::Ray raylib::Rectangle raylib::ShaderUnmanaged raylib::Shader raylib::SoundUnmanaged raylib::Sound raylib::Text raylib::VrStereoConfig raylib::WaveUnmanaged raylib::Wave raylib::Window int float unsigned char raylib::Quaternion unsigned char unsigned short TraceLogLevel
+
+Log:
+  scopes: ['raylib', '::']
+  template parameter hints: {}
+  $ g++ -std=c++26 -freflection -DRLCPP_NODISCARD= -DRLCPPAPI=static -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raylib_cpp_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src -I/encrypted/richard/git_temp/raylib-cpp-python/raylib-cpp/include -I/encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp -c /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover.cpp -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover.o
+  -> rc=1 in 525.7s
+    constexpr budget exhausted; retrying at -fconstexpr-ops-limit=20000000000
+  $ g++ -std=c++26 -freflection -DRLCPP_NODISCARD= -DRLCPPAPI=static -w -fconstexpr-ops-limit=20000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raylib_cpp_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src -I/encrypted/richard/git_temp/raylib-cpp-python/raylib-cpp/include -I/encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp -c /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover.cpp -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover.o
+  -> rc=0 in 401.1s
+  $ g++ -std=c++26 -freflection -DRLCPP_NODISCARD= -DRLCPPAPI=static -w -fconstexpr-ops-limit=20000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raylib_cpp_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src -I/encrypted/richard/git_temp/raylib-cpp-python/raylib-cpp/include /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover.o -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raylib_cpp/discover
+  -> rc=0 in 0.1s
+  round 1: 0 candidates, 0 compile, 0 rejected
