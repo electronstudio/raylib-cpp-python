@@ -32,3 +32,14 @@ git submodule update --init --recursive
 ./build_raylib_library.sh
 ./gen_raylib_combined.sh
 ```
+
+## MBunny benchmark
+
+-------|-------------|---------------------|----- 
+Raylib | C           |                     | 5.70
+Raylib | Python 3.14 | raylib-mirrorbridge | 3.99
+Raylib | Pypy 8.0    | raylib-python-cffi  | 3.45
+Raylib | Python 3.14 | raylib-python-cffi  | 2.00
+Raylib | Pypy 8.1    | raylib-mirrorbridge | 1.37
+
+So Mirror Bridge seems to work much better than CFFI with standard Python, but much worse with Pypy!
