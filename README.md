@@ -7,7 +7,7 @@ Status: 90% complete but missing some functions because Mirror Bridge can't bind
 This needs at least 40GB of RAM.
 
 ```bash
-./git submodule update --init --recursive
+git submodule update --init --recursive
 ./build_raylib_library.sh
 ./gen_raylib_c.sh
 ./gen_raygui.sh
@@ -28,7 +28,7 @@ Then compile this file to create the Python library:
 I'm shipping the generated cpp files in the repo, so you don't need to regenerate them.  Just compile
 
 ```bash
-./git submodule update --init --recursive
+git submodule update --init --recursive
 ./build_raylib_library.sh
 ./gen_raylib_combined.sh
 ```
