@@ -2,6 +2,10 @@ Python binding for Raylib + RayGUI + RaylibCPP generated using Mirror Bridge.
 
 Status: 228 functions (out of 967) not bound because Mirror Bridge can't bind their types yet.
 
+Performance: Better than CFFI on Python 3.14.  (Worse on Pypy3).
+
+Works on Graalpy, where it is even faster!
+
 ## Full generate/build
 
 This needs at least 40GB of RAM.
@@ -38,6 +42,7 @@ git submodule update --init --recursive
 Library | Language   | Binding             | mbunnies
 ------- | ---------- |-------------------- | ---- 
 Raylib | C           |                     | 5.70
+Raylib | Graalpy 25.3| raylib-mirrorbridge | 4.19
 Raylib | Python 3.14 | raylib-mirrorbridge | 3.99
 Raylib | Pypy 8.0    | raylib-python-cffi  | 3.45
 Raylib | Python 3.14 | raylib-python-cffi  | 2.00
