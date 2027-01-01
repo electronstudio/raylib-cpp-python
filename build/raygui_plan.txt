@@ -12,7 +12,7 @@ Log:
   scopes: ['::']
   template parameter hints: {}
   $ g++ -std=c++26 -freflection -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raygui_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src -I/encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui -c /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.cpp -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.o
-  -> rc=0 in 14.3s
+  -> rc=0 in 14.7s
   $ g++ -std=c++26 -freflection -w -fconstexpr-ops-limit=1000000000 -fmax-errors=0 -I/encrypted/richard/git_temp/raylib-cpp-python/mirror_bridge -I/encrypted/richard/git_temp/raylib-cpp-python/raygui_headers -I. -I/encrypted/richard/git_temp/raylib-cpp-python/raylib/src /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover.o -o /encrypted/richard/git_temp/raylib-cpp-python/build/.mirror_bridge/plan/raygui/discover
-  -> rc=0 in 0.0s
+  -> rc=0 in 0.1s
   round 1: 0 candidates, 0 compile, 0 rejected

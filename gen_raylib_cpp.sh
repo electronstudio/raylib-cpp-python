@@ -1,15 +1,5 @@
 #!/bin/sh
 
-cd raylib
-mkdir -p build
-cd build
-rm -rf *
-cmake -DBUILD_EXAMPLES=OFF -DCUSTOMIZE_BUILD=ON -DSUPPORT_BUSY_WAIT_LOOP=OFF \
--DSUPPORT_CUSTOM_FRAME_CONTROL=OFF -DSUPPORT_FILEFORMAT_JPG=ON -DSUPPORT_FILEFORMAT_FLAC=ON \
--DWITH_PIC=ON -DCMAKE_BUILD_TYPE=Release ..
-make -j4
-cd ../..
-
 mkdir -p raylib_cpp_headers
 rm -rf raylib_cpp_headers/*
 cd raylib-cpp/include
