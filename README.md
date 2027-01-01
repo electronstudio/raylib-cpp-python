@@ -35,7 +35,8 @@ git submodule update --init --recursive
 
 ## MBunny benchmark
 
--------|-------------|---------------------|----- 
+Library | Language   | Binding             | mbunnies
+------- | ---------- |-------------------- | ---- 
 Raylib | C           |                     | 5.70
 Raylib | Python 3.14 | raylib-mirrorbridge | 3.99
 Raylib | Pypy 8.0    | raylib-python-cffi  | 3.45
