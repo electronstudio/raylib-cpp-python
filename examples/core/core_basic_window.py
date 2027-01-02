@@ -19,17 +19,17 @@
 #  *
 #  ********************************************************************************************/
 
-import raylib
+import raylib as rl
 
 def main():
     # Initialization
     #--------------------------------------------------------------------------------------
     screenWidth = 800
     screenHeight = 450
-    textColor = raylib.Color.LightGray()
-    window = raylib.Window(screenWidth, screenHeight, "raylib [core] example - basic window")
+    textColor = rl.Color.LightGray()
+    window = rl.Window(screenWidth, screenHeight, "raylib [core] example - basic window")
 
-    raylib.SetTargetFPS(60)
+    rl.SetTargetFPS(60)
     #--------------------------------------------------------------------------------------
 
     # Main game loop
@@ -42,7 +42,7 @@ def main():
         # Draw
         #----------------------------------------------------------------------------------
         while window.Drawing():
-            window.ClearBackground(raylib.Color.RayWhite());
+            window.ClearBackground(rl.Color.RayWhite());
             textColor.DrawText("Congrats! You created your first window!", 190, 200, 20);
 
         #----------------------------------------------------------------------------------
