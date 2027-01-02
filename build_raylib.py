@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,14 @@ CMAKE_OPTIONS = [
     "-DBUILD_SHARED_LIBS=OFF",
     "-DCMAKE_BUILD_TYPE=Release",
 ]
+
+
+def _cmake_options() -> list[str]:
+    options = list(CMAKE_OPTIONS)
+    deployment_target = os.environ.get("MACOSX_DEPLOYMENT_TARGET")
+    if sys.platform == "darwin" and deployment_target:
+        options.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={deployment_target}")
+    return options
 
 
 def find_raygui_header(raylib_dir: Path | str = ROOT / "raylib") -> Path:
@@ -69,7 +78,7 @@ def build_raylib(
         str(source_dir),
         "-B",
         str(build_dir),
-        *CMAKE_OPTIONS,
+        *_cmake_options(),
     ]
     subprocess.run(configure_cmd, check=True)
 

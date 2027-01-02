@@ -128,6 +128,122 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  build-wheel-macos:
+    # Apple Silicon only: Homebrew no longer publishes GCC 16 bottles for
+    # macOS Intel (x86_64 moved to Tier 3), and GitHub is retiring its Intel
+    # macOS runners in 2027.
+    name: macOS arm64 ${{ matrix.python_name }}
+    runs-on: macos-15
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python:
+          - cpython312
+          - cpython313
+          - cpython314
+          - cpython315
+          - pypy312_pp80
+          - pypy312_pp81
+        include:
+          - python: cpython312
+            python_version: '3.12'
+            python_name: CPython 3.12
+          - python: cpython313
+            python_version: '3.13'
+            python_name: CPython 3.13
+          - python: cpython314
+            python_version: '3.14'
+            python_name: CPython 3.14
+          - python: cpython315
+            python_version: '3.15'
+            python_name: CPython 3.15
+          - python: pypy312_pp80
+            python_version: 'pypy3.12-v8.0.1'
+            python_name: PyPy 8.0 (Python 3.12)
+          - python: pypy312_pp81
+            python_version: 'pypy3.12-v8.1.1'
+            python_name: PyPy 8.1 (Python 3.12)
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python_version }}
+          architecture: arm64
+
+      - name: Install GCC 16 and build dependencies
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+        run: |
+          brew install gcc cmake
+          gcc-16 --version
+          g++-16 --version
+          test "$(g++-16 -dumpfullversion | cut -d. -f1)" = "16"
+          cmake --version
+
+      - name: Install Python build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade "setuptools>=77" wheel build delocate
+
+      - name: Build wheel
+        env:
+          CC: gcc-16
+          CXX: g++-16
+          CFLAGS: "-fPIC"
+          CXXFLAGS: "-fPIC"
+          # Homebrew GCC targets arm64 only. Override the universal2 linker
+          # command and platform tag from the python.org build.
+          LDSHARED: g++-16 -bundle -Wl,-undefined,dynamic_lookup
+          LDCXXSHARED: g++-16 -bundle -Wl,-undefined,dynamic_lookup
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+          _PYTHON_HOST_PLATFORM: macosx-11.0-arm64
+        run: |
+          python -m build --wheel --no-isolation --skip-dependency-check --outdir raw-wheelhouse
+          ls -l raw-wheelhouse
+
+      - name: Repair wheel for macOS
+        run: |
+          delocate-wheel --require-archs arm64 -v -w wheelhouse raw-wheelhouse/*.whl
+          ls -l wheelhouse
+          test -n "$(find wheelhouse -maxdepth 1 -name '*macosx_*_arm64.whl' -print -quit)"
+          delocate-listdeps --all wheelhouse/*.whl
+
+      - name: Smoke test wheel
+        run: |
+          tmpdir="$(mktemp -d)"
+          python -m zipfile -e wheelhouse/*.whl "$tmpdir"
+          file "$tmpdir"/_raylib*.so
+          test "$(lipo -archs "$tmpdir"/_raylib*.so)" = "arm64"
+          if otool -L "$tmpdir"/_raylib*.so | grep -Eq '/(opt/homebrew|usr/local/(opt|Cellar))'; then
+            otool -L "$tmpdir"/_raylib*.so
+            exit 1
+          fi
+          (
+            cd /tmp
+            PYTHONPATH="$tmpdir" python - <<'PY'
+          import raylib
+          import _raylib
+
+          assert raylib.Color is _raylib.Color
+          print(len(dir(raylib)))
+          print(raylib.Fade(raylib.Color(255, 0, 0, 255), 0.5))
+          PY
+          )
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-macos-arm64-${{ matrix.python }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
   build-sdist:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -164,6 +280,7 @@ jobs:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     needs:
       - build-wheel
+      - build-wheel-macos
       - build-sdist
     runs-on: ubuntu-24.04
     environment:
