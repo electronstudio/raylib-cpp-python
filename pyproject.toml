@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "raylib-mirrorbridge"
+version = "0.1.0"
+description = "Python binding for Raylib + RayGUI + RaylibCPP generated with Mirror Bridge"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.setuptools]
+packages = []

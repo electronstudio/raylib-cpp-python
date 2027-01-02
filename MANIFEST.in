@@ -1,0 +1,8 @@
+include README.md
+include build/raylib_combined_python_binding.cpp
+include raylib/build/raylib/libraylib.a
+
+recursive-include mirror_bridge *.hpp *.h
+recursive-include raylib-cpp/include *.hpp
+recursive-include raylib/src *.h
+include raylib/examples/audio/raygui.h
