@@ -1,17 +1,26 @@
+import sys
 from pathlib import Path
 
 from setuptools import Extension, setup
+from setuptools.command.build_ext import build_ext as _build_ext
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from build_raylib import build_raylib, find_raygui_header
+
+RAYGUI_INCLUDE_DIR = find_raygui_header(ROOT / "raylib").parent
+IS_GRAALPY = sys.implementation.name == "graalpy"
 
 raylib_extension = Extension(
-    "raylib",
-    sources=["build/raylib_combined_python_binding.cpp"],
+    "_raylib",
+    sources=["src/raylib_combined_python_binding.cpp"],
     include_dirs=[
         str(ROOT / "mirror_bridge"),
         str(ROOT / "raylib_cpp_headers"),
         str(ROOT / "raygui_headers"),
-        str(ROOT / "raylib/examples/audio"),
+        str(RAYGUI_INCLUDE_DIR),
         str(ROOT),
         str(ROOT / "raylib/src"),
         str(ROOT / "raylib-cpp/include"),
@@ -35,7 +44,6 @@ raylib_extension = Extension(
         "-w",
     ],
     extra_link_args=[
-        str(ROOT / "raylib/build/raylib/libraylib.a"),
         "-L/usr/lib",
         "-lX11",
         "-lGL",
@@ -49,4 +57,25 @@ raylib_extension = Extension(
     language="c++",
 )
 
-setup(ext_modules=[raylib_extension])
+class BuildExt(_build_ext):
+    def run(self):
+        build_dir = Path(self.build_temp).resolve() / "raylib-build"
+        libraylib = build_raylib(ROOT / "raylib", build_dir)
+        for ext in self.extensions:
+            ext.extra_link_args = [
+                str(libraylib),
+                *(arg for arg in ext.extra_link_args if not str(arg).endswith("libraylib.a")),
+            ]
+            if IS_GRAALPY:
+                shim = "src/raylib_graalpy_compat.cpp"
+                if shim not in ext.sources:
+                    ext.sources.append(shim)
+                if "-Wl,--wrap=PyDescr_NewMethod" not in ext.extra_link_args:
+                    ext.extra_link_args.append("-Wl,--wrap=PyDescr_NewMethod")
+        super().run()
+
+
+setup(
+    ext_modules=[raylib_extension],
+    cmdclass={"build_ext": BuildExt},
+)

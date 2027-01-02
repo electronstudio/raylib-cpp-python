@@ -53,7 +53,7 @@
 
 
 
-MIRROR_BRIDGE_MODULE(raylib,
+MIRROR_BRIDGE_MODULE(_raylib,
     mirror_bridge::bind_enum<ConfigFlags>(m, "ConfigFlags");
     mirror_bridge::bind_enum<TraceLogLevel>(m, "TraceLogLevel");
     mirror_bridge::bind_enum<KeyboardKey>(m, "KeyboardKey");

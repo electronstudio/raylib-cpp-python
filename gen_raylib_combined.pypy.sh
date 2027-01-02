@@ -19,8 +19,8 @@ g++ -std=c++26 -freflection -fconstexpr-ops-limit=1000000000  \
     -I./raylib/src \
     -I./raylib-cpp/include \
     -I"$PYPY_INC" \
-    ./build/raylib_combined_python_binding.cpp \
+    ./src/raylib_combined_python_binding.cpp \
     raylib/build/raylib/libraylib.a \
-    -o "./build/raylib${PYPY_EXT}"  \
+    -o "./build/_raylib${PYPY_EXT}"  \
     -L/usr/lib -lX11 -lGL \
     -ldl -lm -lpthread -lrt -latomic

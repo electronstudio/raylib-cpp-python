@@ -1,8 +1,22 @@
 include README.md
-include build/raylib_combined_python_binding.cpp
-include raylib/build/raylib/libraylib.a
+include LICENSE
+include build_raylib.py
+include src/raylib_combined_python_binding.cpp
+include src/raylib_graalpy_compat.cpp
+
+recursive-include src/raylib *.py *.pyi py.typed
+include raylib/examples/audio/raygui.h
 
 recursive-include mirror_bridge *.hpp *.h
+include mirror_bridge/LICENSE
+
 recursive-include raylib-cpp/include *.hpp
-recursive-include raylib/src *.h
-include raylib/examples/audio/raygui.h
+include raylib-cpp/LICENSE
+
+include raylib/CMakeLists.txt
+include raylib/CMakeOptions.txt
+include raylib/raylib.pc.in
+include raylib/README.md
+include raylib/LICENSE
+recursive-include raylib/cmake *.cmake
+recursive-include raylib/src *

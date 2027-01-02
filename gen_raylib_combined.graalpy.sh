@@ -31,9 +31,9 @@ g++ -std=c++26 -freflection -fconstexpr-ops-limit=1000000000  \
     -I./raylib/src \
     -I./raylib-cpp/include \
     -I"$GRAALPY_INC" \
-    ./build/raylib_combined_python_binding.cpp "$GRAALPY_SHIM" \
+    ./src/raylib_combined_python_binding.cpp "$GRAALPY_SHIM" \
     raylib/build/raylib/libraylib.a \
-    -o "./build/raylib${GRAALPY_EXT}"  \
+    -o "./build/_raylib${GRAALPY_EXT}"  \
     -L/usr/lib -lX11 -lGL \
     -Wl,--wrap=PyDescr_NewMethod \
     -ldl -lm -lpthread -lrt -latomic

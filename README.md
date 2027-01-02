@@ -18,7 +18,7 @@ git submodule update --init --recursive
 ./gen_raylib_cpp.sh
 ```
 
-The final step requires the generated cpp files be combined into one file, `build/raylib_combined_python_binding.cpp`.
+The final step requires the generated cpp files be combined into one file, `src/raylib_combined_python_binding.cpp`.
 I haven't been able to generate it from the sources with Mirror Bridge due to lack of RAM, so I did it by hand.
 
 Then compile this file to create the Python library:
