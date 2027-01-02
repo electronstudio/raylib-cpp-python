@@ -3,6 +3,7 @@ from pathlib import Path
 
 from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext as _build_ext
+from setuptools.command.sdist import sdist as _sdist
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
@@ -44,6 +45,11 @@ raylib_extension = Extension(
         "-w",
     ],
     extra_link_args=[
+        # Statically link the GCC runtime so wheels built with GCC 16 do not
+        # require a newer libstdc++/libgcc than the manylinux baseline.
+        "-static-libstdc++",
+        "-static-libgcc",
+        "-Wl,--exclude-libs,ALL",
         "-L/usr/lib",
         "-lX11",
         "-lGL",
@@ -75,7 +81,19 @@ class BuildExt(_build_ext):
         super().run()
 
 
+class Sdist(_sdist):
+    def make_release_tree(self, base_dir, files):
+        # setuptools always appends egg-info/SOURCES.txt to the sdist file list;
+        # omit generated egg-info from released source archives.
+        files = [
+            filename
+            for filename in files
+            if not any(part.endswith(".egg-info") for part in Path(filename).parts)
+        ]
+        super().make_release_tree(base_dir, files)
+
+
 setup(
     ext_modules=[raylib_extension],
-    cmdclass={"build_ext": BuildExt},
+    cmdclass={"build_ext": BuildExt, "sdist": Sdist},
 )

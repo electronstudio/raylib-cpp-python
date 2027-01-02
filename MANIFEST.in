@@ -1,6 +1,8 @@
 include README.md
 include LICENSE
+include THIRD_PARTY_NOTICES.md
 include build_raylib.py
+prune src/raylib_mirrorbridge.egg-info
 include src/raylib_combined_python_binding.cpp
 include src/raylib_graalpy_compat.cpp
 

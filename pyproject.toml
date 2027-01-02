@@ -8,8 +8,23 @@ version = "0.1.0"
 description = "Python binding for Raylib + RayGUI + RaylibCPP generated with Mirror Bridge"
 readme = "README.md"
 requires-python = ">=3.12"
+authors = [
+    { name = "Richard Smith", email = "github@electronstudio.co.uk" },
+]
 license = "EPL-2.0"
-license-files = ["LICENSE"]
+license-files = [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "mirror_bridge/LICENSE",
+    "raylib/LICENSE",
+    "raylib-cpp/LICENSE",
+    "raylib/src/external/glfw/LICENSE.md",
+]
+
+[project.urls]
+Homepage = "https://github.com/electronstudio/raylib-cpp-python"
+Repository = "https://github.com/electronstudio/raylib-cpp-python"
+Issues = "https://github.com/electronstudio/raylib-cpp-python/issues"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
