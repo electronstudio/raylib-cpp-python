@@ -244,6 +244,146 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  build-wheel-windows:
+    name: Windows x64 ${{ matrix.python_name }}
+    runs-on: windows-2025
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python:
+          - cpython312
+          - cpython313
+          - cpython314
+          - cpython315
+        include:
+          - python: cpython312
+            python_version: '3.12'
+            python_name: CPython 3.12
+          - python: cpython313
+            python_version: '3.13'
+            python_name: CPython 3.13
+          - python: cpython314
+            python_version: '3.14'
+            python_name: CPython 3.14
+          - python: cpython315
+            python_version: '3.15'
+            python_name: CPython 3.15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        id: setup-python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python_version }}
+          architecture: x64
+
+      - name: Install MSYS2 UCRT64 GCC 16 and build dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          path-type: inherit
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Install Python build tools
+        shell: pwsh
+        run: |
+          $python = "${{ steps.setup-python.outputs.python-path }}"
+          & $python -m pip install --upgrade pip
+          & $python -m pip install --upgrade "setuptools>=77" wheel build ninja
+
+      - name: Check toolchain and reflection support
+        shell: msys2 {0}
+        env:
+          PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
+        run: |
+          gcc --version
+          g++ --version
+          gcc -dumpmachine
+          test "$(gcc -dumpfullversion | cut -d. -f1)" -ge 16
+          test "$(g++ -dumpfullversion | cut -d. -f1)" -ge 16
+          cat > reflection_probe.cpp <<'CPP'
+          #include <meta>
+          consteval std::meta::info probe() { return ^^int; }
+          CPP
+          g++ -std=c++26 -freflection -fsyntax-only reflection_probe.cpp
+          rm -f reflection_probe.cpp
+          PYTHON=$(cygpath -u "$PYTHON_EXE")
+          echo "$PYTHON"
+          "$PYTHON" -c "import struct, sys, sysconfig; print(sys.executable); print(sys.version); print(sysconfig.get_platform()); assert sys.implementation.name == 'cpython'; assert 'MSC' in sys.version; assert struct.calcsize('P') == 8; assert sysconfig.get_platform() == 'win-amd64'"
+
+      - name: Build wheel
+        shell: msys2 {0}
+        env:
+          CC: gcc
+          CXX: g++
+          PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
+        run: |
+          PYTHON=$(cygpath -u "$PYTHON_EXE")
+          "$PYTHON" -m build --wheel --no-isolation --skip-dependency-check --outdir wheelhouse
+          ls -l wheelhouse
+
+      - name: Validate wheel extension module
+        shell: msys2 {0}
+        env:
+          PYTHON_EXE: ${{ steps.setup-python.outputs.python-path }}
+        run: |
+          PYTHON=$(cygpath -u "$PYTHON_EXE")
+          wheel=$(find wheelhouse -maxdepth 1 -name '*cp3*-cp3*-win_amd64.whl' -print -quit)
+          test -n "$wheel"
+          echo "$wheel"
+          tmpdir=wheel-extract
+          rm -rf "$tmpdir"
+          mkdir -p "$tmpdir"
+          "$PYTHON" -m zipfile -e "$wheel" "$tmpdir"
+          pyd=$(find "$tmpdir" -maxdepth 1 -name '_raylib*.pyd' -print -quit)
+          test -n "$pyd"
+          echo "Module: $pyd"
+          objdump -p "$pyd" | grep -q 'PyInit__raylib'
+          deps=$(objdump -p "$pyd" | sed -n 's/^[[:space:]]*DLL Name: //p' | sort -u)
+          echo "DLL dependencies:"
+          echo "$deps"
+          if echo "$deps" | grep -Eiq '^(libstdc\+\+-6|libgcc_s_seh-1|libgcc_s_dw2-1|libwinpthread-1|msys-2\.0|cygwin1)\.dll$'; then
+            echo "Wheel depends on non-system MinGW/MSYS2 runtime DLLs" >&2
+            exit 1
+          fi
+
+      - name: Smoke test wheel
+        shell: pwsh
+        run: |
+          $python = "${{ steps.setup-python.outputs.python-path }}"
+          $wheel = Get-ChildItem wheelhouse\*win_amd64.whl | Select-Object -First 1
+          if (-not $wheel) { throw "no Windows wheel found" }
+          $tmpdir = Join-Path $env:RUNNER_TEMP "raylib-wheel-smoke"
+          if (Test-Path $tmpdir) { Remove-Item -Recurse -Force $tmpdir }
+          New-Item -ItemType Directory -Path $tmpdir | Out-Null
+          & $python -m zipfile -e $wheel.FullName $tmpdir
+          $env:PYTHONPATH = $tmpdir
+          $env:PATH = (($env:PATH -split ';') | Where-Object { $_ -notmatch 'msys|ucrt64|mingw' }) -join ';'
+          Push-Location $env:RUNNER_TEMP
+          try {
+            & $python -c "import sys, raylib, _raylib; print(sys.version); print(_raylib.__file__); assert sys.implementation.name == 'cpython'; assert 'MSC' in sys.version; assert raylib.Color is _raylib.Color; print(len(dir(raylib))); print(raylib.Fade(raylib.Color(255, 0, 0, 255), 0.5))"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Pop-Location
+          }
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-windows-amd64-${{ matrix.python }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
   build-sdist:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -281,6 +421,7 @@ jobs:
     needs:
       - build-wheel
       - build-wheel-macos
+      - build-wheel-windows
       - build-sdist
     runs-on: ubuntu-24.04
     environment:

@@ -6,6 +6,9 @@ Performance: Better than CFFI on Python 3.14.  (Worse on Pypy3).
 
 Works on Graalpy, where it is even faster!
 
+Original Raylib structs have been renamed, e.g. Vector3 is the C++ class and RVector3
+is the struct.
+
 ## Full generate/build
 
 This needs at least 40GB of RAM.

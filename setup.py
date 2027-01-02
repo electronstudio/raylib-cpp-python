@@ -1,5 +1,8 @@
 import os
+import shutil
+import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 from setuptools import Extension, setup
@@ -15,6 +18,7 @@ from build_raylib import build_raylib, find_raygui_header
 RAYGUI_INCLUDE_DIR = find_raygui_header(ROOT / "raylib").parent
 IS_GRAALPY = sys.implementation.name == "graalpy"
 IS_MACOS = sys.platform == "darwin"
+IS_WINDOWS = sys.platform == "win32"
 MACOSX_DEPLOYMENT_TARGET = os.environ.get("MACOSX_DEPLOYMENT_TARGET")
 
 compile_args = [
@@ -24,8 +28,6 @@ compile_args = [
     "-DRAYGUI_IMPLEMENTATION=1",
     "-DRLCPP_NODISCARD=",
     "-DRLCPPAPI=static",
-    "-fvisibility=hidden",
-    "-fvisibility-inlines-hidden",
     "-Wno-deprecated-declarations",
     "-O3",
     "-DNDEBUG",
@@ -35,6 +37,12 @@ compile_args = [
     "-g0",
     "-w",
 ]
+
+if not IS_WINDOWS:
+    compile_args.extend([
+        "-fvisibility=hidden",
+        "-fvisibility-inlines-hidden",
+    ])
 
 if IS_MACOS:
     compile_args.extend([
@@ -62,6 +70,31 @@ if IS_MACOS:
     ]
     if MACOSX_DEPLOYMENT_TARGET:
         link_args.insert(1, f"-mmacosx-version-min={MACOSX_DEPLOYMENT_TARGET}")
+elif IS_WINDOWS:
+    compile_args.extend([
+        # Official CPython on Windows is a 64-bit MSVC build. MinGW needs
+        # MS_WIN64 explicitly so the CPython headers select the same layout.
+        "-DMS_WIN64",
+    ])
+    link_args = [
+        "-g0",
+        # Statically link the GCC runtime so the wheel does not require
+        # MSYS2's libstdc++/libgcc/libwinpthread DLLs on the target machine.
+        "-static-libstdc++",
+        "-static-libgcc",
+        # libstdc++.a references winpthread symbols, so list both explicitly
+        # in dependency order before the driver's implicit -lstdc++ is added.
+        "-Wl,-Bstatic",
+        "-lstdc++",
+        "-lwinpthread",
+        "-Wl,-Bdynamic",
+        # raylib/GLFW (Win32 backend), miniaudio (WinMM), and OpenGL.
+        "-lwinmm",
+        "-lopengl32",
+        "-lgdi32",
+        "-luser32",
+        "-lshell32",
+    ]
 else:
     link_args = [
         # Statically link the GCC runtime so wheels built with GCC 16 do not
@@ -96,6 +129,15 @@ raylib_extension = Extension(
     extra_link_args=link_args,
     language="c++",
 )
+
+
+def _is_raylib_archive(arg) -> bool:
+    return Path(str(arg)).name in {
+        "libraylib.a",
+        "raylib.lib",
+        "libraylib.lib",
+    }
+
 
 class BuildExt(_build_ext):
     def _strip_macos_universal_flags(self):
@@ -140,13 +182,146 @@ class BuildExt(_build_ext):
             self._strip_macos_universal_flags()
         super().build_extensions()
 
+    def _windows_python_include_dir(self) -> Path:
+        candidates = []
+        include = sysconfig.get_paths().get("include")
+        if include:
+            candidates.append(Path(include))
+        candidates.extend([
+            Path(sys.base_prefix) / "include",
+            Path(sys.prefix) / "include",
+        ])
+        seen = set()
+        for candidate in candidates:
+            candidate = candidate.resolve()
+            if candidate in seen:
+                continue
+            seen.add(candidate)
+            if (candidate / "Python.h").is_file():
+                return candidate
+        raise RuntimeError("Python.h not found in the target Python installation")
+
+    def _windows_python_link_inputs(self) -> list[Path]:
+        version = f"{sys.version_info.major}{sys.version_info.minor}"
+        dll_name = f"python{version}.dll"
+
+        directories = []
+        roots = [sys.base_prefix, sys.prefix, str(Path(sys.executable).parent)]
+        for root in roots:
+            if not root:
+                continue
+            directories.append(Path(root))
+        for var in ("BINDIR", "LIBDIR"):
+            value = sysconfig.get_config_var(var)
+            if value:
+                directories.append(Path(value))
+
+        seen = set()
+        dlls = []
+        for directory in directories:
+            directory = directory.resolve()
+            if directory in seen:
+                continue
+            seen.add(directory)
+            dll = directory / dll_name
+            if dll.is_file():
+                dlls.append(dll)
+
+        if not dlls:
+            raise RuntimeError(
+                f"could not find {dll_name} near the target Python installation; "
+                "MinGW GCC must link directly against the official Python DLL"
+            )
+        return dlls
+
+    def _build_windows_extension(self, ext, build_temp: Path) -> None:
+        cxx = os.environ.get("CXX") or "g++"
+        if shutil.which(cxx) is None:
+            raise RuntimeError(
+                f"C++ compiler {cxx!r} was not found on PATH; install an "
+                "MSYS2 UCRT64 GCC 16 toolchain and run from its shell"
+            )
+
+        include_dirs = [
+            self._windows_python_include_dir(),
+            *(Path(directory).resolve() for directory in ext.include_dirs),
+        ]
+        include_flags = [f"-I{directory.as_posix()}" for directory in include_dirs]
+
+        object_dir = Path(build_temp) / "windows-obj"
+        object_dir.mkdir(parents=True, exist_ok=True)
+        objects = []
+        for source in ext.sources:
+            source = Path(source).resolve()
+            obj = object_dir / f"{source.stem}.o"
+            compile_cmd = [
+                cxx,
+                "-c",
+                source.as_posix(),
+                "-o",
+                obj.as_posix(),
+                *[str(arg) for arg in ext.extra_compile_args],
+                *include_flags,
+            ]
+            subprocess.run(compile_cmd, check=True)
+            objects.append(obj)
+
+        output = Path(self.get_ext_fullpath(ext.name))
+        output.parent.mkdir(parents=True, exist_ok=True)
+        raylib_library = Path(self._raylib_library).resolve().as_posix()
+        link_inputs = self._windows_python_link_inputs()
+
+        last_error = None
+        for python_input in link_inputs:
+            link_cmd = [
+                cxx,
+                "-shared",
+                *(obj.as_posix() for obj in objects),
+                raylib_library,
+                python_input.as_posix(),
+                *[str(arg) for arg in ext.extra_link_args],
+                "-o",
+                output.as_posix(),
+            ]
+            try:
+                subprocess.run(link_cmd, check=True)
+                return
+            except subprocess.CalledProcessError as exc:
+                last_error = exc
+                print(
+                    f"warning: linking against {python_input} failed; trying "
+                    "the next Python DLL candidate",
+                    file=sys.stderr,
+                )
+
+        raise RuntimeError(
+            "failed to link Windows extension against the Python DLL"
+        ) from last_error
+
+    def _run_windows(self) -> None:
+        build_temp = Path(self.build_temp).resolve()
+        build_temp.mkdir(parents=True, exist_ok=True)
+        old_inplace, self.inplace = self.inplace, False
+        try:
+            for ext in self.extensions:
+                self._build_windows_extension(ext, build_temp)
+        finally:
+            self.inplace = old_inplace
+        if old_inplace:
+            self.copy_extensions_to_source()
+
     def run(self):
         build_dir = Path(self.build_temp).resolve() / "raylib-build"
         libraylib = build_raylib(ROOT / "raylib", build_dir)
+        self._raylib_library = libraylib
+        if IS_WINDOWS:
+            self._run_windows()
+            return
+
         for ext in self.extensions:
             ext.extra_link_args = [
                 str(libraylib),
-                *(arg for arg in ext.extra_link_args if not str(arg).endswith("libraylib.a")),
+                *(arg for arg in ext.extra_link_args if not _is_raylib_archive(arg)),
             ]
             if IS_GRAALPY:
                 shim = "src/raylib_graalpy_compat.cpp"

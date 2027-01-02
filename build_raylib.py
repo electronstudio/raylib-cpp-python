@@ -41,6 +41,26 @@ def _cmake_options() -> list[str]:
         deployment_target = os.environ.get("MACOSX_DEPLOYMENT_TARGET")
         if deployment_target:
             options.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={deployment_target}")
+    elif sys.platform == "win32":
+        # Build with the MSYS2 UCRT64 MinGW-w64 GCC toolchain so raylib and
+        # the reflection-compiled extension use the same ABI. Force Ninja
+        # rather than letting CMake pick a Visual Studio generator (MSVC
+        # cannot compile the binding).
+        c_compiler = os.environ.get("CC", "gcc")
+        cxx_compiler = os.environ.get("CXX", "g++")
+        for tool in (c_compiler, cxx_compiler, "ninja"):
+            if shutil.which(tool) is None:
+                raise RuntimeError(
+                    f"{tool} was not found on PATH; install an MSYS2 UCRT64 "
+                    "GCC 16 toolchain (including Ninja) and run from its shell"
+                )
+        options.extend([
+            "-G",
+            "Ninja",
+            f"-DCMAKE_C_COMPILER={c_compiler}",
+            f"-DCMAKE_CXX_COMPILER={cxx_compiler}",
+            "-DUSE_EXTERNAL_GLFW=OFF",
+        ])
     return options
 
 
@@ -71,7 +91,7 @@ def build_raylib(
     jobs: int | None = None,
     clean: bool = False,
 ) -> Path:
-    """Configure and build raylib, returning the path to libraylib.a."""
+    """Configure and build raylib, returning the path to the static library."""
     source_dir = Path(source_dir).resolve()
     build_dir = Path(build_dir).resolve()
 
