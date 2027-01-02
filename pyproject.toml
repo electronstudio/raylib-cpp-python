@@ -22,9 +22,9 @@ license-files = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/electronstudio/raylib-cpp-python"
-Repository = "https://github.com/electronstudio/raylib-cpp-python"
-Issues = "https://github.com/electronstudio/raylib-cpp-python/issues"
+Homepage = "https://github.com/electronstudio/raylib-cpp-python-mirrorbridge"
+Repository = "https://github.com/electronstudio/raylib-cpp-python-mirrorbridge"
+Issues = "https://github.com/electronstudio/raylib-cpp-python-mirrorbridge/issues"
 
 [tool.setuptools]
 package-dir = {"" = "src"}

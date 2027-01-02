@@ -1,4 +1,4 @@
-Python binding for Raylib + RayGUI + RaylibCPP generated using Mirror Bridge.
+Python binding for Raylib + RayGUI + RaylibCPP generated using [Mirror Bridge](https://github.com/mirror-bridge/mirror_bridge).
 
 Status: 228 functions (out of 967) not bound because Mirror Bridge can't bind their types yet.
 
