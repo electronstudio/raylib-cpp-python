@@ -27,9 +27,20 @@ CMAKE_OPTIONS = [
 
 def _cmake_options() -> list[str]:
     options = list(CMAKE_OPTIONS)
-    deployment_target = os.environ.get("MACOSX_DEPLOYMENT_TARGET")
-    if sys.platform == "darwin" and deployment_target:
-        options.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={deployment_target}")
+    if sys.platform == "darwin":
+        # GCC's Objective-C/C frontend cannot parse the blocks syntax used by
+        # Apple's SDK headers (e.g. Carbon/CoreGraphics), which GLFW's macOS
+        # backend includes. Build the raylib static library with Apple Clang;
+        # it is C/Objective-C code and links cleanly with the GCC-built
+        # binding extension.
+        options.extend([
+            "-DCMAKE_C_COMPILER=/usr/bin/clang",
+            "-DCMAKE_CXX_COMPILER=/usr/bin/clang++",
+            "-DCMAKE_OBJC_COMPILER=/usr/bin/clang",
+        ])
+        deployment_target = os.environ.get("MACOSX_DEPLOYMENT_TARGET")
+        if deployment_target:
+            options.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={deployment_target}")
     return options
 
 
