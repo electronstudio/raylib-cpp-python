@@ -1,0 +1,115 @@
+name: Build wheels
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-wheel:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: CPython 3.13
+            python-version: '3.13'
+            artifact: cpython313
+          - name: CPython 3.14
+            python-version: '3.14'
+            artifact: cpython314
+          - name: CPython 3.15
+            python-version: '3.15'
+            artifact: cpython315
+          # PyPy 8.0 and 8.1 both target Python 3.12, matching
+          # requires-python >= 3.12 in pyproject.toml.
+          - name: PyPy 8.0 (Python 3.12)
+            python-version: 'pypy3.12-v8.0.1'
+            artifact: pypy312_pp80
+          - name: PyPy 8.1 (Python 3.12)
+            python-version: 'pypy3.12-v8.1.1'
+            artifact: pypy312_pp81
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          architecture: x64
+
+      - name: Install GCC 16.2 and build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            software-properties-common \
+            cmake \
+            libx11-dev \
+            libxcursor-dev \
+            libxext-dev \
+            libxi-dev \
+            libxinerama-dev \
+            libxrandr-dev \
+            libgl1-mesa-dev
+          sudo add-apt-repository -y ppa:misterc/gcc-snapshot-latest-lts
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-16 g++-16
+          gcc-16 --version
+          g++-16 --version
+          test "$(gcc-16 -dumpfullversion | cut -d. -f1-2)" = "16.2"
+          test "$(g++-16 -dumpfullversion | cut -d. -f1-2)" = "16.2"
+
+      - name: Install Python build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --upgrade "setuptools>=77" wheel build
+
+      - name: Build wheel
+        env:
+          CC: gcc-16
+          CXX: g++-16
+          LDSHARED: g++-16 -shared
+          LDCXXSHARED: g++-16 -shared
+        run: |
+          python -m build --wheel --no-isolation --skip-dependency-check --outdir wheelhouse
+          ls -l wheelhouse
+
+      - name: Smoke test wheel
+        run: |
+          tmpdir="$(mktemp -d)"
+          python -m zipfile -e wheelhouse/*.whl "$tmpdir"
+          (
+            cd /tmp
+            PYTHONPATH="$tmpdir" python - <<'PY'
+          import raylib
+          import _raylib
+
+          assert raylib.Color is _raylib.Color
+          print(len(dir(raylib)))
+          print(raylib.Fade(raylib.Color(255, 0, 0, 255), 0.5))
+          PY
+          )
+
+      - name: Upload wheel
+        uses: actions/upload-artifact@v7
+        with:
+          name: wheel-${{ matrix.artifact }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
